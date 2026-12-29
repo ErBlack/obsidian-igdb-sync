@@ -1,0 +1,56 @@
+{
+  "name": "obsidian-igdb-sync-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sync game fields from IGDB into note properties.",
+  "keywords": [
+    "games",
+    "igdb",
+    "obsidian",
+    "obsidian-plugin"
+  ],
+  "license": "MIT",
+  "author": "erblack",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "prepare": "[ -n \"$CI\" ] || git config include.path ../.gitconfig",
+    "build": "./src/bin/build.ts",
+    "start": "./src/bin/build.ts --watch",
+    "generate-types": "curl -fsS https://api.igdb.com/v4/igdbapi.proto | ./src/bin/generate-types.ts | oxfmt --stdin-filepath game.ts > src/api/game.ts",
+    "lint": "oxlint && oxfmt --check && eslint .",
+    "fix": "oxlint --fix && oxfmt && eslint . --fix",
+    "test": "vitest run",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@codemirror/view": "^6.43.13",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-obsidianmd": "^0.6.0",
+    "lint-staged": "^17.7.1",
+    "obsidian": "^1.16.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "eslint-plugin-obsidianmd": {
+      "eslint": "$eslint",
+      "eslint-plugin-n": "^17.24.0"
+    }
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs}": [
+      "oxlint --fix",
+      "oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,md,yml}": "oxfmt --no-error-on-unmatched-pattern"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false
+  }
+}

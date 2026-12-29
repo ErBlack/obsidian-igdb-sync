@@ -1,0 +1,30 @@
+.igdb-sync-marker {
+  height: 0;
+  font-size: var(--font-smallest);
+  opacity: 0;
+}
+
+.igdb-sync-marker.is-start {
+  transform: translateY(-1lh);
+}
+
+.igdb-sync-marker.cm-active,
+.igdb-sync-marker.is-start:has(~ .cm-active ~ .is-end),
+.igdb-sync-marker.is-start ~ .cm-active ~ .is-end {
+  opacity: 1;
+}
+
+.igdb-sync-game {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-3);
+}
+
+.igdb-sync-game-cover {
+  flex: none;
+  height: 2lh;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+  background: var(--background-modifier-border);
+}

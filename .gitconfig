@@ -1,0 +1,6 @@
+[hook "lint-staged"]
+	event = pre-commit
+	command = npx lint-staged
+[hook "check"]
+	event = pre-push
+	command = sh -c 'npm run typecheck && npm run lint && npm test'

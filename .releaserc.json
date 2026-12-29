@@ -1,0 +1,28 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    "@semantic-release/changelog",
+    "@semantic-release/npm",
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "jq --arg v ${nextRelease.version} '.version = $v' manifest.json > tmp.json && mv tmp.json manifest.json && npm run fix && npm run build"
+      }
+    ],
+    [
+      "@semantic-release/git",
+      {
+        "assets": ["package.json", "package-lock.json", "CHANGELOG.md", "manifest.json"]
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": ["main.js", "styles.css", "manifest.json"]
+      }
+    ]
+  ],
+  "tagFormat": "${version}"
+}
