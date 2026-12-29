@@ -14,7 +14,7 @@
   "type": "module",
   "main": "main.js",
   "scripts": {
-    "prepare": "[ -n \"$CI\" ] || git config include.path ../.gitconfig",
+    "prepare": "[ -n \"$CI\" ] || git config include.path ../.gitconfig || true",
     "build": "./src/bin/build.ts",
     "start": "./src/bin/build.ts --watch",
     "generate-types": "curl -fsS https://api.igdb.com/v4/igdbapi.proto | ./src/bin/generate-types.ts | oxfmt --stdin-filepath game.ts > src/api/game.ts",
