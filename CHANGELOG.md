@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/ErBlack/obsidian-igdb-sync/compare/1.0.0...1.0.1) (2026-12-29)
+
+### Bug Fixes
+
+- allow install without a git repository ([ddd3dc5](https://github.com/ErBlack/obsidian-igdb-sync/commit/ddd3dc58c5c1065ed9dda9440f6be33383a43f19))
+
 # 1.0.0 (2026-12-29)
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-igdb-sync-plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Sync game fields from IGDB into note properties.",
   "keywords": [
