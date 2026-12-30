@@ -1,7 +1,7 @@
 {
   "id": "igdb-sync",
   "name": "IGDB Sync",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.16.0",
   "description": "Sync game fields from IGDB into note properties.",
   "author": "erblack",
