@@ -2,7 +2,8 @@ import { type App, Notice, parseFrontMatterAliases, type TFile } from "obsidian"
 import type { IgdbRequest } from "../api/create-request.ts";
 import { readGameId } from "../api/game-id.ts";
 import { getGames } from "../api/get-games.ts";
-import type { IgdbSyncSettings } from "../settings/settings.ts";
+import { getNintendoId } from "../api/get-nintendo-id.ts";
+import type { FieldMapping, IgdbSyncSettings } from "../settings/settings.ts";
 import { collectFields } from "./collect-fields.ts";
 import { createLinkFinder } from "./create-link-finder.ts";
 import { getNoteContent } from "./get-note-content.ts";
@@ -18,12 +19,9 @@ export async function syncNotes(
     const mappings = savedMappings.flatMap(({ field, property }) =>
       field && property ? [{ field, property }] : [],
     );
+    const fields = collectFields(mappings, template);
     const notes = selectLinkedNotes(app, files);
-    const games = await getGames(
-      request,
-      [...new Set(notes.map(({ gameId }) => gameId))],
-      collectFields(mappings, template),
-    );
+    const games = await getGames(request, [...new Set(notes.map(({ gameId }) => gameId))], fields);
     const gamesById = new Map(games.map((game) => [game.id, game]));
     const findLink = createVaultLinkFinder(app);
     const failures: string[] = [];
@@ -37,6 +35,15 @@ export async function syncNotes(
       }
 
       try {
+        if (fields.includes("nintendo")) {
+          try {
+            game.nintendo = await getNintendoId(game);
+          } catch (error) {
+            failures.push(`${file.basename}: nintendo: ${String(error)}`);
+            game.nintendo = readSavedNintendoId(app, file, mappings);
+          }
+        }
+
         const content = getNoteContent(game, mappings, template, (name) => findLink(name, file));
 
         await writeNote(app, file, content);
@@ -49,6 +56,14 @@ export async function syncNotes(
   } catch (error) {
     new Notice(String(error));
   }
+}
+
+function readSavedNintendoId(app: App, file: TFile, mappings: FieldMapping[]) {
+  const property = mappings.find(({ field }) => field === "nintendo")?.property;
+
+  return property
+    ? (app.metadataCache.getFileCache(file)?.frontmatter?.[property] as string | undefined)
+    : undefined;
 }
 
 function selectLinkedNotes(app: App, files: TFile[]) {

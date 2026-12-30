@@ -41,3 +41,4 @@ Sync overwrites the properties set in settings. Values matching a note name or a
 - `id.twitch.tv`: sign-in
 - `api.igdb.com`: game data
 - `images.igdb.com`: covers
+- `www.nintendo.com`: `nintendo` ID

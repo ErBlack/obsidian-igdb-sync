@@ -1,14 +1,13 @@
+import { EXTERNAL_SOURCES } from "./external-sources.ts";
 import type { Game } from "./game.ts";
 
 type Item<T> = NonNullable<T> extends (infer Element)[] ? Element : NonNullable<T>;
 
-type FieldPath<T, Depth extends 1[] = [1, 1, 1]> = Depth extends [1, ...infer Rest extends 1[]]
-  ? {
-      [Key in keyof T & string]: Item<T[Key]> extends object
-        ? `${Key}.${FieldPath<Item<T[Key]>, Rest>}`
-        : Key;
-    }[keyof T & string]
-  : never;
+type FieldAt<T, Path> = Path extends keyof T
+  ? GameField
+  : Path extends `${infer Key extends keyof T & string}.${infer Rest}`
+    ? FieldAt<Item<T[Key]>, Rest>
+    : never;
 
 export interface GameField {
   format: "text" | "link" | "number" | "date" | "cover" | "image";
@@ -75,12 +74,15 @@ export const GAME_FIELD_GROUPS = {
     "screenshots.url": { format: "image" },
     "artworks.url": { format: "image" },
   },
-} as const satisfies Record<string, Partial<Record<FieldPath<Game>, GameField>>>;
+  "External IDs": EXTERNAL_SOURCES,
+} as const satisfies Record<string, Record<string, GameField>>;
 
 type FieldNames<Group> = Group extends unknown ? keyof Group : never;
 
 export type GameFieldName = FieldNames<(typeof GAME_FIELD_GROUPS)[keyof typeof GAME_FIELD_GROUPS]>;
 
-export const GAME_FIELDS = Object.fromEntries(
+export const GAME_FIELDS: {
+  [Path in GameFieldName]: FieldAt<Game & typeof EXTERNAL_SOURCES, Path>;
+} = Object.fromEntries(
   Object.values(GAME_FIELD_GROUPS).flatMap((fields) => Object.entries<GameField>(fields)),
 ) as Record<GameFieldName, GameField>;
